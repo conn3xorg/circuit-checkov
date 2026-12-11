@@ -8,7 +8,7 @@ It installs the tool and stops there. What you scan, and when, is up to you.
 
 ```hcl
 module "checkov" {
-  source = "github.com/conn3xorg/circuit-checkov?ref=v0.2.2"
+  source = "github.com/conn3xorg/circuit-checkov?ref=v0.2.3"
 
   hosts                = { ci = "203.0.113.10" }
   ssh_private_key_file = "~/.ssh/id_ed25519"
