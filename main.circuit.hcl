@@ -42,8 +42,10 @@ locals {
   # Fedora 45's python3 is 3.15, and checkov's pins hold pycares to 4.x,
   # which has no wheels for it. Fedora ships 3.12 alongside, the newest
   # Python checkov lists. Debian and Ubuntu split venv support out of python3.
-  python       = { for name, o in local.os : name => o == "fedora" ? "python3.12" : "python3" }
-  venv_support = { for name, o in local.os : name => contains(["debian", "ubuntu"], o) ? "python3-venv" : local.python[name] }
+  python = { for name, o in local.os : name => o == "fedora" ? "python3.12" : "python3" }
+  # From os_family, not os_id, so a Debian derivative such as Linux Mint
+  # takes the Debian branch.
+  venv_support = { for name, h in var.hosts : name => try(contains(["debian", "ubuntu"], h.os), data.conn3x_host.facts[name].os_family == "debian") ? "python3-venv" : local.python[name] }
 
   requirements_file = coalesce(var.requirements_file, "${path.module}/requirements/checkov-${var.checkov_version}.txt")
   requirements      = fileexists(local.requirements_file) ? file(local.requirements_file) : ""
